@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Translate - 即時語音翻譯</title>
+  <meta name="description" content="即時語音翻譯工具，支援多國語言雙向語音翻譯，使用 Gemini Live API 提供即時口譯服務。" />
+
+  <!-- Google Fonts: Inter, Noto Sans JP, Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- PWA Support -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#121214" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker 註冊成功，範圍：', reg.scope))
+          .catch(err => console.error('Service Worker 註冊失敗：', err));
+      });
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============================== -->
+    <!-- 上半區：對方視角（180 度旋轉） -->
+    <!-- ============================== -->
+    <section id="partner-panel" class="panel partner">
+      <div class="panel-header">
+        <label for="partner-lang-select" class="lang-label">對方語言</label>
+        <div class="header-right" style="display: flex; align-items: center; gap: 8px;">
+          <select id="partner-lang-select" class="lang-select">
+            <!-- 由 languages.js 動態填入 -->
+          </select>
+          <button id="partner-mute-btn" class="mute-btn" aria-label="語音開關" title="開啟/關閉語音">
+            <svg class="icon-unmute" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            <svg class="icon-mute" style="display: none;" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="partner-transcript" class="transcript-area">
+        <!-- 翻譯文字由 JS 動態插入 <p> -->
+      </div>
+
+      <div class="status-indicator" id="partner-status"></div>
+    </section>
+
+    <!-- ============== -->
+    <!-- 中間控制列     -->
+    <!-- ============== -->
+    <div id="control-bar">
+      <button id="toggle-btn" class="toggle-btn" aria-label="開始翻譯">
+        <!-- 麥克風 SVG icon -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="32"
+          height="32"
+          fill="white"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"
+          />
+          <path
+            d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0
+               A7 7 0 0 0 11 17.93V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.07
+               A7 7 0 0 0 19 11Z"
+          />
+        </svg>
+      </button>
+      <span id="connection-status" class="connection-text">點擊開始</span>
+    </div>
+
+    <!-- ========================== -->
+    <!-- 下半區：自己視角           -->
+    <!-- ========================== -->
+    <section id="self-panel" class="panel self">
+      <div class="panel-header">
+        <label for="self-lang-select" class="lang-label">我的語言</label>
+        <div class="header-right" style="display: flex; align-items: center; gap: 8px;">
+          <select id="self-lang-select" class="lang-select">
+            <!-- 由 languages.js 動態填入 -->
+          </select>
+          <button id="self-mute-btn" class="mute-btn" aria-label="語音開關" title="開啟/關閉語音">
+            <svg class="icon-unmute" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            <svg class="icon-mute" style="display: none;" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="self-transcript" class="transcript-area">
+        <!-- 翻譯文字由 JS 動態插入 <p> -->
+      </div>
+
+      <div class="status-indicator" id="self-status"></div>
+    </section>
+
+  </div>
+
+  <!-- Scripts（依序載入） -->
+  <script src="js/config.js" defer></script>
+  <script src="js/languages.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/playback.js" defer></script>
+  <script src="js/websocket.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

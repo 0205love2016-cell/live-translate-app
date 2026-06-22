@@ -1,0 +1,22 @@
+{
+  "name": "Live Translate",
+  "short_name": "Live Translate",
+  "description": "即時語音翻譯工具，支援多國語言雙向語音翻譯，使用 Gemini Live API 提供即時口譯服務。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#6366f1",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

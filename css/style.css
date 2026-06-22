@@ -1,0 +1,446 @@
+/* ==========================================================
+   Live Translate - style.css
+   深色 Glassmorphism 設計風格
+   ========================================================== */
+
+/* --------------------------------
+   CSS Variables
+   -------------------------------- */
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-panel: rgba(255, 255, 255, 0.03);
+  --bg-panel-hover: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --accent-partner: hsl(280, 65%, 60%);
+  --accent-self: hsl(200, 75%, 55%);
+  --btn-idle: hsl(145, 63%, 42%);
+  --btn-active: hsl(0, 72%, 51%);
+  --btn-active-rgb: 207, 54, 54;
+  --font-primary: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --blur-amount: 20px;
+  --transition-speed: 0.3s;
+}
+
+/* --------------------------------
+   Reset & Global
+   -------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  font-family: var(--font-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* --------------------------------
+   Panel (共用)
+   -------------------------------- */
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-panel);
+  backdrop-filter: blur(var(--blur-amount));
+  -webkit-backdrop-filter: blur(var(--blur-amount));
+  border: 1px solid var(--border-subtle);
+  transition: background var(--transition-speed) ease;
+}
+
+/* --------------------------------
+   上半區：對方視角（旋轉 180 度）
+   -------------------------------- */
+.panel.partner {
+  transform: rotate(180deg);
+  border-left: 2px solid var(--accent-partner);
+  box-shadow: inset 3px 0 12px -4px var(--accent-partner);
+}
+
+/* --------------------------------
+   下半區：自己視角
+   -------------------------------- */
+.panel.self {
+  border-left: 2px solid var(--accent-self);
+  box-shadow: inset 3px 0 12px -4px var(--accent-self);
+}
+
+/* --------------------------------
+   Panel Header
+   -------------------------------- */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.lang-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-size: 0.9rem;
+  padding: 8px 36px 8px 14px;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--transition-speed) ease,
+              border-color var(--transition-speed) ease;
+
+  /* 自訂下拉箭頭 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.6)' d='M6 8.825a.5.5 0 0 1-.354-.146L2.146 5.18a.5.5 0 1 1 .708-.708L6 7.618l3.146-3.147a.5.5 0 1 1 .708.708L6.354 8.68a.5.5 0 0 1-.354.146Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+}
+
+.lang-select:hover {
+  background-color: var(--bg-panel-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.lang-select:focus {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+
+.lang-select option {
+  background: #1a1a24;
+  color: var(--text-primary);
+}
+
+/* --------------------------------
+   Mute Button
+   -------------------------------- */
+.mute-btn {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--transition-speed) ease,
+              border-color var(--transition-speed) ease,
+              color var(--transition-speed) ease;
+}
+
+.mute-btn:hover {
+  background-color: var(--bg-panel-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.mute-btn:focus {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+
+.mute-btn[data-muted="true"] {
+  color: hsl(0, 72%, 65%); /* 靜音時顯示紅色或較淡的顏色 */
+  background: rgba(207, 54, 54, 0.1);
+  border-color: rgba(207, 54, 54, 0.3);
+}
+
+.mute-btn[data-muted="true"] .icon-unmute {
+  display: none;
+}
+
+.mute-btn[data-muted="true"] .icon-mute {
+  display: block !important;
+}
+
+
+/* --------------------------------
+   Transcript Area
+   -------------------------------- */
+.transcript-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-area p {
+  margin-bottom: 12px;
+  line-height: 1.6;
+  font-size: 1.1rem;
+  animation: fadeInUp 0.35s ease-out both;
+}
+
+/* 對方語言字體放大，使其在容器內大約呈現 4 行文字的空間 */
+.panel.partner .transcript-area p {
+  font-size: 1.65rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* 自己的語言字體稍微放大，使其大約呈現 5 行文字的空間 */
+.panel.self .transcript-area p {
+  font-size: 1.35rem;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+/* 卷軸樣式 */
+.transcript-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.transcript-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.transcript-area::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* Firefox 卷軸 */
+.transcript-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+/* --------------------------------
+   Control Bar
+   -------------------------------- */
+#control-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* --------------------------------
+   Toggle Button (麥克風按鈕)
+   -------------------------------- */
+.toggle-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--btn-idle);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-speed) ease,
+              transform 0.15s ease,
+              box-shadow var(--transition-speed) ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.toggle-btn svg {
+  fill: white;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+
+.toggle-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4),
+              0 0 20px rgba(40, 167, 100, 0.25);
+}
+
+.toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* Active 狀態（錄音中） */
+.toggle-btn.active {
+  background: var(--btn-active);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.toggle-btn.active:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4),
+              0 0 20px rgba(var(--btn-active-rgb), 0.35);
+}
+
+/* --------------------------------
+   Pulse Animation
+   -------------------------------- */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--btn-active-rgb), 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 20px rgba(var(--btn-active-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--btn-active-rgb), 0);
+  }
+}
+
+/* --------------------------------
+   Connection Text
+   -------------------------------- */
+.connection-text {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+/* --------------------------------
+   Status Indicator
+   -------------------------------- */
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--text-secondary);
+  transition: background var(--transition-speed) ease;
+}
+
+.status-indicator.connected {
+  background: hsl(145, 63%, 42%);
+  box-shadow: 0 0 6px hsla(145, 63%, 42%, 0.5);
+}
+
+.status-indicator.disconnected {
+  background: hsl(0, 72%, 51%);
+  box-shadow: 0 0 6px hsla(0, 72%, 51%, 0.5);
+}
+
+/* --------------------------------
+   fadeInUp Animation
+   -------------------------------- */
+.transcript-line.error {
+  color: hsl(0, 72%, 65%);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  background: rgba(207, 54, 54, 0.1);
+  border-left: 3px solid hsl(0, 72%, 51%);
+  border-radius: 4px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------
+   Responsive: 手機 (max-width 480px)
+   -------------------------------- */
+@media (max-width: 480px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .panel-header {
+    margin-bottom: 12px;
+  }
+
+  .lang-label {
+    font-size: 0.8rem;
+  }
+
+  .lang-select {
+    font-size: 0.85rem;
+    padding: 6px 30px 6px 10px;
+  }
+
+  .transcript-area {
+    padding: 12px;
+  }
+
+  .transcript-area p {
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+
+  /* 對方語言在手機上的字體放大 */
+  .panel.partner .transcript-area p {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  /* 自己的語言在手機上稍微放大，呈現 5 行 */
+  .panel.self .transcript-area p {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .toggle-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .toggle-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .connection-text {
+    font-size: 0.8rem;
+  }
+
+  #control-bar {
+    padding: 10px;
+  }
+}
